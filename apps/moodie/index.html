@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MOODIE · 오늘의 기분 영화</title>
+<style>
+:root{--bg1:#1a1033;--bg2:#3b1d5e;--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.16);--tx:#fff;--sub:#c9bfe0;--ac:#ff7ab6;--ac2:#ffb86b}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--tx);background:linear-gradient(160deg,var(--bg1),var(--bg2) 60%,#6a2c70) fixed;min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.wrap{max-width:560px;margin:0 auto;padding:20px 18px 40px;min-height:100vh;display:flex;flex-direction:column}
+.logo{font-weight:900;letter-spacing:.14em;font-size:22px;background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent;cursor:pointer}
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.step{color:var(--sub);font-size:13px}
+.bar{height:5px;background:var(--line);border-radius:9px;overflow:hidden;margin-bottom:26px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));transition:width .35s}
+.view{animation:in .35s ease both;flex:1;display:flex;flex-direction:column}
+@keyframes in{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+h1{font-size:30px;line-height:1.3;margin-bottom:12px}
+h2{font-size:24px;line-height:1.35;margin-bottom:22px}
+p.lead{color:var(--sub);line-height:1.6;margin-bottom:28px}
+.hero{font-size:72px;margin:30px 0 10px}
+.opts{display:grid;gap:11px}
+.opt{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);color:var(--tx);border-radius:16px;padding:15px 16px;font-size:16px;text-align:left;cursor:pointer;font-family:inherit;transition:.15s}
+.opt:active,.opt:hover{transform:scale(.98);border-color:var(--ac);background:rgba(255,122,182,.16)}
+.opt b{font-size:26px;font-weight:400}
+.btn{border:0;border-radius:16px;padding:16px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(90deg,var(--ac),#b574ff);cursor:pointer;font-family:inherit;width:100%;margin-top:12px}
+.btn.ghost{background:var(--card);border:1px solid var(--line)}
+.back{background:none;border:0;color:var(--sub);font-size:14px;margin:18px 0 0;cursor:pointer;font-family:inherit;text-align:left}
+.badge{display:inline-block;background:linear-gradient(90deg,var(--ac),var(--ac2));color:#2a1038;font-weight:800;border-radius:99px;padding:6px 14px;font-size:13px;margin-bottom:12px;align-self:flex-start}
+.sub2{font-size:13px;color:var(--sub);margin:-10px 0 20px}
+.grid{display:grid;gap:14px;margin-bottom:6px}
+.mv{display:flex;gap:13px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;cursor:pointer;transition:.15s}
+.mv:active{transform:scale(.985)}
+.mv img,.ph{width:92px;min-width:92px;height:138px;object-fit:cover;border-radius:12px;background:#2c1d4a;display:flex;align-items:center;justify-content:center;font-size:30px}
+.mb{min-width:0;flex:1}
+.mb h3{font-size:16px;line-height:1.3;margin-bottom:3px}
+.meta{font-size:12.5px;color:var(--ac2);margin-bottom:6px}
+.one{font-size:13px;line-height:1.5;color:#fff;font-weight:500;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:6px}
+.rs{list-style:none;counter-reset:r;margin:0;padding:0}
+.rs li{counter-increment:r;position:relative;padding:0 0 0 36px;margin:0 0 14px;font-size:14px;line-height:1.6;color:#f1e8ff}
+.rs li:last-child{margin-bottom:0}
+.rs li:before{content:counter(r);position:absolute;left:0;top:0;width:25px;height:25px;border-radius:50%;background:linear-gradient(135deg,var(--ac),#b574ff);color:#fff;font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rs li:not(:last-child):after{content:"";position:absolute;left:12px;top:29px;bottom:-11px;width:1px;background:var(--line)}
+.rs.sm{margin-top:9px}
+.rs.sm li{font-size:12.5px;line-height:1.5;padding-left:29px;margin-bottom:9px;color:var(--sub)}
+.rs.sm li:before{width:20px;height:20px;font-size:11px}
+.rs.sm li:not(:last-child):after{left:9.5px;top:24px;bottom:-9px}
+.crew{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.crew .otl{margin:0 0 8px}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.film{animation:fadein .6s ease both}
+.load,.err{text-align:center;margin:auto;color:var(--sub);line-height:1.7;width:100%}
+.spin{width:42px;height:42px;border:4px solid var(--line);border-top-color:var(--ac);border-radius:50%;margin:0 auto 16px;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.whyb{background:rgba(255,90,120,.14);border:1px solid rgba(255,120,150,.4);border-radius:14px;padding:12px 14px;margin:16px 0 8px;font-size:13px;text-align:left;word-break:break-all;color:#ffd6df}
+/* film strip */
+.film{background:#0d0d12;margin:0 -18px 12px;overflow:hidden;border-top:1px solid #2a2a33;border-bottom:1px solid #2a2a33}
+.track{display:flex;width:max-content;animation:roll 32s linear infinite}
+.rev .track{animation-direction:reverse}
+@keyframes roll{to{transform:translateX(-50%)}}
+.fr{position:relative;width:108px;flex:none;padding:18px 0}
+.fr:before,.fr:after{content:"";position:absolute;left:0;right:0;height:8px;background:repeating-linear-gradient(90deg,#e8dcc0 0 8px,transparent 8px 18px)}
+.fr:before{top:5px}.fr:after{bottom:5px}
+.fr .in{width:84px;height:126px;margin:0 auto;border-radius:3px;background:#1f1a2e;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:var(--sub);padding:4px}
+.fr .in img{width:100%;height:100%;object-fit:cover;display:block}
+@media(prefers-reduced-motion:reduce){.track{animation:none}}
+#strips{margin-bottom:8px}
+.view>h1{margin-top:14px}
+/* detail */
+.dhero{height:200px;margin:0 -18px;background-size:cover;background-position:center top;background-color:#2c1d4a;border-radius:0 0 28px 28px}
+.dtop{display:flex;gap:14px;margin:-72px 0 16px;position:relative}
+.dtop img,.dtop .ph{width:118px;min-width:118px;height:177px;border-radius:14px;object-fit:cover;box-shadow:0 10px 30px rgba(0,0,0,.55);border:2px solid rgba(255,255,255,.18)}
+.dinfo{padding-top:78px;min-width:0}
+.dinfo h2{font-size:21px;line-height:1.3;margin-bottom:10px}
+.pills,.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.pill{font-size:12.5px;font-weight:700;padding:4px 10px;border-radius:99px;background:rgba(255,255,255,.14)}
+.pill.star{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#2a1038}
+.chip{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--line);color:var(--sub)}
+.chip.dirc{border-color:var(--ac);color:var(--ac)}
+.tl{color:var(--sub);font-style:italic;font-size:13px;margin:0 2px 12px}
+.sum{background:linear-gradient(135deg,rgba(255,122,182,.24),rgba(181,116,255,.24));border:1px solid rgba(255,255,255,.2);border-radius:16px;padding:14px 16px;font-size:14.5px;font-weight:600;line-height:1.55;margin-bottom:14px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.sec h4{font-size:15px;color:#fff;margin-bottom:10px}
+.sec p{font-size:14px;line-height:1.7;color:#eee3ff}
+.otl{font-size:12.5px;color:var(--ac2);font-weight:700;margin:10px 0 8px}
+.ots{display:flex;flex-wrap:wrap;gap:10px}
+.ott{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.12);border-radius:14px;padding:6px 14px 6px 6px;font-size:13.5px;font-weight:600}
+.ott img{width:40px;height:40px;border-radius:10px}
+.small{font-size:11px;color:var(--sub);margin-top:12px}
+a.btn{display:block;text-align:center;text-decoration:none}
+/* modal */
+.ov{position:fixed;inset:0;background:rgba(10,5,25,.88);z-index:9;display:flex;align-items:center;justify-content:center;padding:18px;overflow:auto}
+.md{width:100%;max-width:380px;text-align:center}
+.md canvas{width:100%;border-radius:16px;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.md .st{font-size:13px;color:var(--sub);margin-top:10px;min-height:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr"><div class="logo" id="lg">MOODIE</div><div class="step" id="step"></div></div>
+  <div class="bar"><i id="prog"></i></div>
+  <div id="app" class="view"></div>
+</div>
+
+<script>
+// ⚠️ 토큰이 브라우저 코드에 노출됩니다. 실제 배포 시에는 서버(프록시)를 통해 호출하세요.
+const TOKEN="eyJhbGciOiJIUzI1NiJ9.eyJhdWQiOiJlZWUzZTVlMWVmNDM3ZTFhOTZkZDE5ZDdhOTU3ZDRiZCIsIm5iZiI6MTc5NTY3ODc1Ni4yMjU5OTk4LCJzdWIiOiI2YjA3ZTIyNDNlY2RlNTkwYTVlOWVmNWQiLCJzY29wZXMiOlsiYXBpX3JlYWQiXSwidmVyc2lvbiI6MX0.TCUR2a_0U0t9IpM8erPFwEBD6-mdz-mnvRvELCeK43M";
+const API='https://api.themoviedb.org/3',IMG='https://image.tmdb.org/t/p/';
+const GN={28:'액션',12:'모험',16:'애니메이션',35:'코미디',80:'범죄',99:'다큐',18:'드라마',10751:'가족',14:'판타지',36:'역사',27:'공포',10402:'음악',9648:'미스터리',10749:'로맨스',878:'SF',53:'스릴러',10752:'전쟁',37:'서부'};
+const RT={100:'100분 이하',130:'130분 이하'};
+const EM={fun:'🎉',laugh:'🤣',linger:'🌌',escape:'🚀',love:'💘',twist:'🤯',cry:'😭',thrill:'⚡',heal:'🫶',real:'📰'};
+
+// 10가지 결과 유형
+const TYPES={
+ fun:{t:'재미있는 영화를 보고 싶은 날',g:[12,35,28],why:['지루할 틈 없이 몰아치는 전개로 기분을 끌어올려요.','보는 내내 입가에 미소가 번지는 흥미진진한 이야기예요.','가볍게 시작해도 어느새 푹 빠져드는 재미가 있어요.','친구와 수다 떨며 보기 좋은, 호불호 없는 재미예요.','오늘 같은 날 보기 딱 좋은 에너지 넘치는 작품이에요.']},
+ laugh:{t:'아무 생각 없이 웃고 싶은 날',g:[35],why:['머리 비우고 보다 보면 스트레스가 날아가요.','큰 소리로 웃게 되는 장면이 곳곳에 숨어 있어요.','부담 없이 틀어놓기 좋은 유쾌한 분위기예요.','피식하다 빵 터지는 웃음 포인트가 가득해요.','웃고 나면 마음까지 가벼워지는 영화예요.']},
+ linger:{t:'여운이 오래 남는 영화를 보고 싶은 날',g:[18,9648,878],min:7.4,why:['엔딩 크레딧이 올라간 뒤에도 한참 생각나요.','곱씹을수록 새로운 의미가 보이는 이야기예요.','조용히 마음에 스며드는 깊은 여운을 남겨요.','보고 나서 누군가와 이야기 나누고 싶어지는 작품이에요.','잔상이 오래 남아 하루를 차분하게 마무리해줘요.']},
+ escape:{t:'현실에서 벗어나고 싶은 날',g:[14,878,12,16],why:['눈앞의 걱정을 잊게 해주는 다른 세계로 데려가요.','현실을 잠시 내려놓고 상상 속으로 떠날 수 있어요.','압도적인 세계관에 빠져들면 시간 가는 줄 몰라요.','일상에서 멀리 떠나온 듯한 해방감을 줘요.','보는 것만으로 여행 가는 기분이 드는 작품이에요.']},
+ love:{t:'누군가와 사랑에 빠지고 싶은 날',g:[10749],why:['보는 내내 가슴이 간질간질해지는 설렘을 선물해요.','두 사람의 감정이 쌓여가는 과정이 사랑스러워요.','사랑에 빠지던 순간의 두근거림을 다시 떠올리게 해요.','달콤하고 따뜻한 분위기에 마음이 말랑해져요.','사랑을 다시 믿고 싶어지게 만드는 영화예요.']},
+ twist:{t:'충격적인 반전으로 뒤통수를 맞고 싶은 날',g:[53,9648],min:7,why:['마지막에 모든 게 뒤집히는 쾌감을 느낄 수 있어요.','결말을 알고 나면 처음부터 다시 보고 싶어져요.','예상을 빗나가는 전개로 끝까지 긴장을 놓을 수 없어요.','복선이 하나둘 맞아떨어지는 짜릿함이 있어요.','반전의 한 방이 오래 기억에 남는 작품이에요.']},
+ cry:{t:'마음껏 울고 싶은 날',g:[18,10749,10751],min:7,why:['쌓인 감정을 눈물로 시원하게 씻어내도록 도와줘요.','울고 나면 마음이 한결 가벼워지는 영화예요.','진심이 담긴 장면들이 조용히 눈시울을 적셔요.','혼자 몰입해서 펑펑 울기 좋은 이야기예요.','슬픔 끝에 따뜻한 위로가 남는 작품이에요.']},
+ thrill:{t:'심장이 쫄깃한 짜릿함이 필요한 날',g:[28,53,80],why:['숨 돌릴 틈 없는 긴장감이 답답함을 뻥 뚫어줘요.','심장이 두근대는 전개로 시간이 순식간에 지나가요.','손에 땀을 쥐게 하는 장면이 끊임없이 이어져요.','속도감 있는 연출로 스트레스를 한 방에 날려줘요.','긴장과 해소가 반복되는 짜릿한 몰입감을 줘요.']},
+ heal:{t:'따뜻한 위로가 필요한 날',g:[10751,16,35],why:['지친 하루 끝에 포근한 이불처럼 마음을 감싸줘요.','잔잔한 위로가 필요한 오늘 밤과 잘 어울려요.','보고 나면 마음이 따뜻해지는 다정한 이야기예요.','애쓰지 않아도 괜찮다고 말해주는 듯한 영화예요.','편안하게 기대어 볼 수 있는 따뜻한 분위기예요.']},
+ real:{t:'진짜 있었던 이야기에 빠지고 싶은 날',g:[18,36,80,10752,99],kw:9672,why:['실제 이야기에서 나오는 묵직한 현실감이 있어요.','"이게 정말 있었던 일이라고?" 싶은 몰입감을 줘요.','사실이 주는 힘 덕분에 감동이 더 크게 다가와요.','보고 나면 세상을 보는 시야가 조금 넓어져요.','현실을 바탕으로 한 이야기라 울림이 오래가요.']}
+};
+
+// 8가지 질문: [이모지, 라벨, 유형 점수, 필터]
+const Q=[
+ {q:'오늘 하루는 어땠나요?',o:[['😄','최고였어요!',{fun:2,laugh:1,thrill:1}],['🙂','그냥 평범했어요',{fun:1,twist:1,linger:1}],['😮‍💨','많이 지쳤어요',{laugh:2,heal:2,escape:1}],['😢','마음이 힘든 하루였어요',{cry:2,heal:2,love:1}]]},
+ {q:'지금 내 마음 상태는?',o:[['🫧','설레고 말랑해요',{love:3,fun:1}],['🌫️','멍하고 무기력해요',{escape:2,laugh:1,linger:1}],['🔥','답답하고 스트레스 받아요',{thrill:2,escape:2,laugh:1}],['🥀','외롭고 센치해요',{cry:1,linger:2,love:1,heal:1}]]},
+ {q:'영화가 끝난 뒤 어떤 감정을 느끼고 싶나요?',o:[['😂','개운한 웃음',{laugh:3,fun:1}],['😭','눈물 쏙 카타르시스',{cry:3,linger:1}],['🤯','충격과 소름',{twist:3,thrill:1}],['🤗','따뜻한 위로',{heal:3,love:1}],['💭','오래가는 여운',{linger:3}]]},
+ {q:'영화에서 가장 기대하는 것은?',o:[['🎨','눈이 즐거운 영상미',{escape:2,love:1,linger:1}],['🌊','곱씹게 되는 깊은 여운',{linger:3,cry:1}],['⚡','시원한 전개와 속도감',{fun:2,thrill:2}],['🧩','머리 쓰게 하는 스토리',{twist:3}]]},
+ {q:'이야기는 어떤 쪽이 좋아요?',o:[['📰','실화 바탕',{real:3,cry:1,linger:1},{real:1}],['🌌','완전한 상상 속 이야기',{escape:3,fun:1}],['🎲','상관없어요',{}]]},
+ {q:'러닝타임은 어느 정도가 좋아요?',o:[['⏱️','짧고 굵게 (100분 이하)',{laugh:1},{rt:100}],['🎞️','보통이면 좋아요 (130분 이하)',{},{rt:130}],['🍿','길어도 괜찮아요',{linger:1}]]},
+ {q:'누구와 함께 볼 건가요?',o:[['🧍','나 혼자',{twist:1,linger:1}],['💑','연인과 함께',{love:2}],['🍻','친구들과 함께',{laugh:1,fun:1,thrill:1}],['👨‍👩‍👧','가족과 함께',{heal:2,fun:1}]]},
+ {q:'지금 영화에 쓸 집중력은?',o:[['😴','아무 생각 하기 싫어요',{laugh:2,fun:1}],['🙂','적당히 몰입할 수 있어요',{heal:1,love:1,fun:1}],['🧠','완전 몰입 가능해요',{twist:2,linger:1,real:1}]]}
+];
+
+let idx=0,score={},filt={},hist=[],cur=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const setBar=p=>{$('prog').style.width=p+'%'};
+const shuffle=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const loading=t=>`<div class="load"><div class="spin"></div>${t}</div>`;
+$('lg').onclick=()=>start();
+
+const FILM=[{id:313369,t:'라라랜드'},{id:671,t:'해리 포터'},{id:299534,t:'어벤져스: 엔드게임'},{q:'왕과 사는 남자',t:'왕과 사는 남자'},{id:496243,t:'기생충'},{id:129,t:'센과 치히로의 행방불명'},{id:19995,t:'아바타'}];
+let posters=null;
+async function loadPosters(){
+  if(posters)return posters;
+  posters=await Promise.all(FILM.map(async f=>{try{
+    if(f.id)return {t:f.t,p:(await api('/movie/'+f.id)).poster_path};
+    return {t:f.t,p:((await api('/search/movie',{query:f.q})).results||[]).find(r=>r.poster_path)?.poster_path||null};
+  }catch(e){return {t:f.t,p:null}}}));
+  return posters;
+}
+const frame=f=>`<div class="fr"><div class="in">${f.p?`<img src="${IMG}w342${f.p}" alt="${esc(f.t)}">`:esc(f.t)}</div></div>`;
+const strip=(l,c)=>{while(l.length&&l.length<8)l=l.concat(l);const h=l.map(frame).join('');return `<div class="film ${c}"><div class="track">${h}${h}</div></div>`};
+const strips=l=>{const a=l.filter(x=>x.p);return a.length?strip(shuffle(a),''):''};
+
+function start(){
+  idx=0;score={};filt={};hist=[];cur=null;setBar(0);$('step').textContent='';window.scrollTo(0,0);
+  $('app').innerHTML=`<div class="view"><div id="strips"></div>
+  <h1>오늘 기분,<br>영화로 말해볼까요?</h1>
+  <p class="lead">8가지 질문에 답하면<br>지금 당신의 무드에 딱 맞는 영화를 골라드려요.</p>
+  <button class="btn" id="go">시작하기</button></div>`;
+  $('go').onclick=ask;
+  loadPosters().then(l=>{const el=$('strips');if(el)el.innerHTML=strips(l)});
+}
+
+function ask(){
+  const d=Q[idx];$('step').textContent=`${idx+1} / ${Q.length}`;setBar(idx/Q.length*100);window.scrollTo(0,0);
+  $('app').innerHTML=`<div class="view"><h2>${esc(d.q)}</h2><div class="opts">${
+    d.o.map((o,i)=>`<button class="opt" data-i="${i}"><b>${o[0]}</b><span>${esc(o[1])}</span></button>`).join('')
+  }</div>${idx?'<button class="back" id="bk">← 이전 질문</button>':''}</div>`;
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>pick(+b.dataset.i));
+  if(idx)$('bk').onclick=()=>{const h=hist.pop();Object.entries(h.g).forEach(([k,v])=>score[k]-=v);filt=h.f;idx--;ask()};
+}
+
+function pick(i){
+  const o=Q[idx].o[i];
+  hist.push({g:o[2],f:{...filt}});
+  Object.entries(o[2]).forEach(([k,v])=>score[k]=(score[k]||0)+v);
+  if(o[3])Object.assign(filt,o[3]);
+  idx++;idx<Q.length?ask():result(false);
+}
+
+async function api(path,params={}){
+  const p=new URLSearchParams({language:'ko-KR',...params});
+  let r;
+  try{r=await fetch(API+path+'?'+p,{headers:{accept:'application/json',Authorization:'Bearer '+TOKEN}})}
+  catch(e){throw new Error('서버에 연결할 수 없어요 ('+(e.message||'Failed to fetch')+'). 인터넷/VPN/광고 차단 확장 프로그램을 확인하거나, claude.ai 미리보기가 아닌 브라우저에서 파일을 직접 열어주세요.')}
+  if(!r.ok){
+    let d='';try{d=(await r.json()).status_message||''}catch(_){}
+    const m={401:'인증 실패(401): API 토큰이 잘못됐거나 만료됐어요.',404:'요청한 정보를 찾을 수 없어요(404).',429:'요청이 너무 많아요(429). 잠시 후 다시 시도해주세요.'}[r.status]||(r.status>=500?'TMDB 서버 오류('+r.status+'). 잠시 후 다시 시도해주세요.':'요청 실패('+r.status+')');
+    throw new Error(m+(d?' · '+d:''));
+  }
+  return r.json();
+}
+
+function showErr(e,retry,home){
+  console.error('MOODIE error:',e);
+  $('app').innerHTML=`<div class="err"><div style="font-size:48px">😿</div><p>불러오지 못했어요.</p>
+  <div class="whyb"><b>원인</b><br>${esc(e.message||String(e))}</div>
+  <button class="btn" id="retry">다시 시도</button><button class="btn ghost" id="home">처음으로</button></div>`;
+  $('retry').onclick=retry;$('home').onclick=home||start;
+}
+
+async function discover(key,f,page){
+  const t=TYPES[key];
+  const q={include_adult:'false',include_video:'false',sort_by:'popularity.desc',with_genres:t.g.join('|'),'vote_count.gte':'500','vote_average.gte':String(t.min||6.5),page:String(page)};
+  const kw=t.kw||(f.real?9672:null);if(kw)q.with_keywords=kw;
+  if(f.rt)q['with_runtime.lte']=f.rt;
+  return (await api('/discover/movie',q)).results||[];
+}
+
+async function result(redo){
+  setBar(100);$('step').textContent='';window.scrollTo(0,0);
+  $('app').innerHTML=loading('오늘의 무드를 분석하는 중...');
+  try{
+    let key,key2;
+    if(redo&&cur){key=cur.key;key2=cur.key2}
+    else{const r=Object.keys(TYPES).map(k=>[k,(score[k]||0)+Math.random()*.5]).sort((a,b)=>b[1]-a[1]);key=r[0][0];key2=r[1][0]}
+    let used={...filt};
+    let list=await discover(key,filt,1+Math.floor(Math.random()*3));
+    if(list.length<5){used={};list=await discover(key,{},1)}
+    list=shuffle(list).slice(0,5);
+    if(!list.length)throw new Error('조건에 맞는 영화가 없어요. 처음으로 돌아가 다른 답변을 선택해보세요.');
+    cur={key,key2,list,f:used};renderResult();
+  }catch(e){showErr(e,()=>result(redo))}
+}
+
+const oneLine=ov=>{if(!ov)return '줄거리 정보가 아직 없어요.';let s=ov.replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim();const m=s.match(/^.*?[.!?。](\s|$)/);s=(m?m[0]:s).trim();if(s.length>64){s=s.slice(0,64).replace(/\s+\S*$/,'')+'…'}return s};
+const gnames=m=>(m.genre_ids||[]).map(i=>GN[i]).filter(Boolean);
+
+const GL={28:'화끈한 액션이 답답한 마음을 시원하게 풀어줘요.',12:'스케일 큰 모험이 설렘을 불러일으켜요.',16:'알록달록한 애니메이션이 눈과 마음을 편하게 해줘요.',35:'곳곳에 숨은 웃음 포인트가 기분을 가볍게 만들어요.',80:'팽팽한 범죄 드라마가 몰입감을 끌어올려요.',99:'실제 이야기의 힘이 묵직하게 다가와요.',18:'인물의 감정선을 따라가다 보면 마음이 깊어져요.',10751:'온 가족이 편하게 볼 수 있는 따뜻한 분위기예요.',14:'상상력 가득한 판타지 세계가 펼쳐져요.',36:'역사 속 한 장면으로 시간 여행을 떠나는 기분이에요.',27:'서늘한 분위기가 등골을 오싹하게 만들어요.',10402:'음악이 감정을 한층 풍성하게 채워줘요.',9648:'단서를 따라가는 재미에 시간 가는 줄 몰라요.',10749:'두 사람의 감정선이 보는 내내 설레게 해요.',878:'SF 특유의 세계관이 현실을 잠시 잊게 해줘요.',53:'끝까지 놓을 수 없는 긴장감이 이어져요.',10752:'전쟁 속 인간의 이야기가 묵직한 울림을 줘요.',37:'황량한 서부의 낭만이 매력적이에요.'};
+function reasons(m){
+  const i=Math.max(0,cur.list.findIndex(x=>x.id===m.id)),t=TYPES[cur.key],f=cur.f||{};
+  const y=+(m.release_date||'0').slice(0,4),pool=[];
+  const g=(m.genre_ids||[]).find(x=>GL[x]);if(g)pool.push(GL[g]);
+  pool.push(y>=2020?'최근 개봉작이라 영상과 연출이 생생해요.':y>=2010?'2010년대 화제작이라 지금 봐도 세련돼요.':y>=2000?'2000년대 감성이 살아 있는 작품이에요.':'세월이 지나도 사랑받는 클래식이에요.');
+  if(f.rt)pool.push(`러닝타임이 ${RT[f.rt]}라 부담 없이 볼 수 있어요.`);
+  if(f.real)pool.push('원하신 실화 바탕의 이야기예요.');
+  if((m.vote_count||0)>=10000)pool.push('전 세계 1만 명 이상이 평가한 화제작이에요.');
+  return [t.why[i%t.why.length],pool[i%pool.length]];
+}
+
+function renderResult(){
+  window.scrollTo(0,0);
+  const t=TYPES[cur.key],t2=TYPES[cur.key2];
+  $('app').innerHTML=`<div class="view"><span class="badge">오늘의 무드</span><h2 style="margin-bottom:18px">${t.t}</h2>
+  <div class="grid">${cur.list.map(m=>{
+    const img=m.poster_path?`<img src="${IMG}w342${m.poster_path}" alt="${esc(m.title)} 포스터" loading="lazy">`:`<div class="ph">🎞️</div>`;
+    return `<div class="mv" data-id="${m.id}">${img}<div class="mb"><h3>${esc(m.title)}</h3>
+    <div class="meta">★ ${(m.vote_average||0).toFixed(1)} · ${(m.release_date||'').slice(0,4)||'-'} · ${esc(gnames(m).slice(0,2).join(' · '))}</div>
+    <div class="one">${esc(oneLine(m.overview))}</div>
+    <ul class="rs sm">${reasons(m).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div></div>`}).join('')}</div>
+  <button class="btn" id="sh">📸 결과 카드 저장 · 공유</button>
+  <button class="btn ghost" id="again">🔄 다른 영화 추천받기</button>
+  <button class="btn ghost" id="re">처음부터 다시</button></div>`;
+  document.querySelectorAll('.mv').forEach(c=>c.onclick=()=>detail(c.dataset.id));
+  $('sh').onclick=openShare;$('again').onclick=()=>result(true);$('re').onclick=start;
+}
+
+async function detail(id){
+  window.scrollTo(0,0);$('app').innerHTML=loading('영화 정보를 불러오는 중...');
+  try{
+    const d=await api('/movie/'+id,{append_to_response:'credits,watch/providers'});
+    let ov=d.overview;
+    if(!ov){try{ov=(await api('/movie/'+id,{language:'en-US'})).overview}catch(_){}}
+    const m=(cur&&cur.list.find(x=>x.id==id))||{id:d.id,release_date:d.release_date,vote_average:d.vote_average,vote_count:d.vote_count,genre_ids:(d.genres||[]).map(g=>g.id)};
+    const kr=((d['watch/providers']||{}).results||{}).KR||{};
+    const grp=(a,l)=>a&&a.length?`<div class="otl">${l}</div><div class="ots">${a.map(p=>`<div class="ott"><img src="${IMG}w92${p.logo_path}" alt=""><span>${esc(p.provider_name)}</span></div>`).join('')}</div>`:'';
+    const ott=grp(kr.flatrate,'구독(정액제)')+grp(kr.rent,'대여')+grp(kr.buy,'구매');
+    const dir=((d.credits||{}).crew||[]).find(c=>c.job==='Director');
+    const cast=((d.credits||{}).cast||[]).slice(0,5).map(c=>c.name).join(', ');
+    const back=()=>cur?renderResult():start();
+    const castArr=((d.credits||{}).cast||[]).slice(0,6).map(c=>c.name);
+    const bd=d.backdrop_path?`url(${IMG}w780${d.backdrop_path})`:'none';
+    $('app').innerHTML=`<div class="view"><button class="back" id="bk" style="margin:0 0 12px">← 결과로 돌아가기</button>
+    <div class="dhero" style="background-image:linear-gradient(180deg,rgba(26,16,51,.1) 0%,rgba(26,16,51,.5) 60%,#1a1033 100%),${bd}"></div>
+    <div class="dtop">${d.poster_path?`<img src="${IMG}w342${d.poster_path}" alt="${esc(d.title)} 포스터">`:'<div class="ph">🎞️</div>'}
+    <div class="dinfo"><h2>${esc(d.title)}</h2>
+    <div class="pills"><span class="pill star">★ ${(d.vote_average||0).toFixed(1)}</span>${d.release_date?`<span class="pill">${d.release_date.slice(0,4)}</span>`:''}${d.runtime?`<span class="pill">${d.runtime}분</span>`:''}</div>
+    <div class="chips">${(d.genres||[]).map(g=>`<span class="chip">${esc(g.name)}</span>`).join('')}</div></div></div>
+    ${d.tagline?`<div class="tl">“${esc(d.tagline)}”</div>`:''}
+    <div class="sec"><h4>줄거리</h4><p>${esc(ov||'줄거리 정보가 아직 없어요.')}</p>
+    ${(dir||castArr.length)?`<div class="crew"><div class="otl">감독 · 출연</div><div class="chips">${dir?`<span class="chip dirc">감독 ${esc(dir.name)}</span>`:''}${castArr.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div></div>`:''}</div>
+    ${cur?`<div class="sec"><h4>추천 이유</h4><ul class="rs">${reasons(m).map(s=>`<li>${esc(s)}</li>`).join('')}</ul></div>`:''}
+    <div class="sec"><h4>어디서 볼 수 있나요?</h4>${ott||'<p>현재 국내 OTT 정보가 없어요.</p>'}
+    ${kr.link?`<a class="btn ghost" style="margin-top:14px;padding:12px;font-size:14px" href="${esc(kr.link)}" target="_blank" rel="noopener">OTT 바로가기 (JustWatch)</a>`:''}
+    <div class="small">OTT 정보 제공: JustWatch · 데이터: TMDB</div></div></div>`;
+    $('bk').onclick=back;
+  }catch(e){showErr(e,()=>detail(id),()=>cur?renderResult():start())}
+}
+
+/* ---- 결과 카드 이미지 / 공유 ---- */
+const loadImg=u=>new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=u});
+function rr(x,px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
+function wrap(x,text,maxW){const L=[];let l='';for(const ch of text){if(x.measureText(l+ch).width>maxW){L.push(l);l=ch}else l+=ch}L.push(l);return L}
+
+async function makeCard(){
+  const W=1080,H=1500,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const F='-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif';
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1a1033');g.addColorStop(.6,'#3b1d5e');g.addColorStop(1,'#6a2c70');
+  x.fillStyle=g;x.fillRect(0,0,W,H);x.textAlign='center';
+  const t=TYPES[cur.key];
+  x.fillStyle='#ff7ab6';x.font=`900 48px ${F}`;x.fillText('M O O D I E',W/2,120);
+  x.font=`160px ${F}`;x.fillStyle='#fff';x.fillText(EM[cur.key],W/2,340);
+  x.fillStyle='#c9bfe0';x.font=`400 38px ${F}`;x.fillText('오늘의 나는',W/2,430);
+  x.fillStyle='#fff';x.font=`800 68px ${F}`;
+  let y=525;for(const ln of wrap(x,t.t,W-140)){x.fillText(ln,W/2,y);y+=88}
+  const top=cur.list.slice(0,3),imgs=await Promise.all(top.map(m=>m.poster_path?loadImg(IMG+'w500'+m.poster_path):null));
+  const pw=300,ph=450,gap=40,sx=(W-(pw*3+gap*2))/2,py=Math.max(y+30,760);
+  top.forEach((m,i)=>{
+    const px=sx+i*(pw+gap);
+    x.save();rr(x,px,py,pw,ph,22);x.clip();
+    if(imgs[i])x.drawImage(imgs[i],px,py,pw,ph);else{x.fillStyle='#2c1d4a';x.fillRect(px,py,pw,ph);x.fillStyle='#fff';x.font=`80px ${F}`;x.fillText('🎞️',px+pw/2,py+ph/2+25)}
+    x.restore();
+    x.fillStyle='#fff';x.font=`700 30px ${F}`;
+    let tt=m.title;while(x.measureText(tt).width>pw&&tt.length>1)tt=tt.slice(0,-1);if(tt!==m.title)tt=tt.slice(0,-1)+'…';
+    x.fillText(tt,px+pw/2,py+ph+48);
+    x.fillStyle='#ffb86b';x.font=`600 28px ${F}`;x.fillText('★ '+(m.vote_average||0).toFixed(1)+' · '+((m.release_date||'').slice(0,4)||'-'),px+pw/2,py+ph+90);
+  });
+  x.fillStyle='#c9bfe0';x.font=`400 30px ${F}`;x.fillText('기분에 맞는 오늘의 영화 · MOODIE',W/2,H-70);
+  return c;
+}
+
+async function openShare(){
+  const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML=`<div class="md"><div class="st" id="mst">카드를 만드는 중...</div></div>`;document.body.appendChild(ov);
+  const close=()=>ov.remove();ov.onclick=e=>{if(e.target===ov)close()};
+  try{
+    const c=await makeCard();
+    const blob=await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('이미지 변환 실패')),'image/png'));
+    const t=TYPES[cur.key],text=`나의 MOODIE 결과: ${EM[cur.key]} ${t.t}\n추천 영화: ${cur.list.slice(0,3).map(m=>m.title).join(', ')}`;
+    const file=new File([blob],'moodie-result.png',{type:'image/png'});
+    const md=ov.firstChild;md.innerHTML='';md.appendChild(c);
+    md.insertAdjacentHTML('beforeend',`<div class="st" id="mst">이미지를 저장하거나 SNS에 공유해보세요</div>
+    <button class="btn" id="dl">💾 이미지 저장</button><button class="btn ghost" id="sn">📤 공유하기</button><button class="btn ghost" id="cl">닫기</button>`);
+    const st=m=>$('mst').textContent=m;
+    $('cl').onclick=close;
+    $('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='moodie-result.png';a.click();st('저장했어요! 갤러리/다운로드 폴더를 확인해보세요.')};
+    $('sn').onclick=async()=>{
+      try{
+        if(navigator.canShare&&navigator.canShare({files:[file]}))await navigator.share({files:[file],title:'MOODIE',text});
+        else if(navigator.share)await navigator.share({title:'MOODIE',text,url:/^https?:/.test(location.href)?location.href:undefined});
+        else{await navigator.clipboard.writeText(text);st('이 브라우저는 공유를 지원하지 않아 결과 텍스트를 복사했어요. 이미지는 저장 후 올려주세요.')}
+      }catch(e){if(e.name!=='AbortError')st('공유하지 못했어요: '+(e.message||e))}
+    };
+  }catch(e){
+    ov.firstChild.innerHTML=`<div class="whyb">카드 이미지를 만들지 못했어요.<br>${esc(e.message||e)}</div><button class="btn ghost" id="cl">닫기</button>`;$('cl').onclick=close;
+  }
+}
+start();
+</script>
+</body>
+</html>
